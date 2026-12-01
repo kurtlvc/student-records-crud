@@ -8,11 +8,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $input  = getJsonInput();
 $name   = trim($input['name'] ?? '');
 $course = trim($input['course'] ?? '');
-$year   = $input['year_level'] ?? null;
+$year   = filter_var($input['year_level'] ?? null, FILTER_VALIDATE_INT);
 
-if ($name === '' || $course === '' || !is_numeric($year) || $year < 1 || $year > 5) {
-    respond(['success' => false, 'message' => 'Name, course and a year level of 1-5 are required'], 400);
-}
+if ($name === '' || $course === '' || $year === false || $year < 1 || $year > 5) {
 
 try {
     $stmt = $pdo->prepare('INSERT INTO students (name, course, year_level) VALUES (?, ?, ?)');
